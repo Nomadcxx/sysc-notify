@@ -749,3 +749,51 @@ func TestOwnerAcceptsEmptyLabelAction(t *testing.T) {
 		t.Fatalf("events = %#v", events)
 	}
 }
+
+func TestProducerPublishCarriesActions(t *testing.T) {
+	owner, _ := startTestOwner(t)
+	request := producerRequest(15)
+	request.Actions = []protocol.Action{{Key: "keep:x", Label: "Keep"}}
+	id := do(t, owner, Command{Kind: ProducerPublish, Producer: request}).ID
+	active := snapshot(t, owner).Active
+	if len(active) != 1 || active[0].ID != id || len(active[0].Actions) != 1 || active[0].Actions[0] != request.Actions[0] {
+		t.Fatalf("producer snapshot = %#v", active)
+	}
+	request.Actions[0].Label = "mutated"
+	if snapshot(t, owner).Active[0].Actions[0].Label != "Keep" {
+		t.Fatal("producer actions alias the request")
+	}
+}
+
+func TestInvokeActionOnProducerNotification(t *testing.T) {
+	owner, sink := startTestOwner(t)
+	request := producerRequest(15)
+	request.Actions = []protocol.Action{{Key: "keep:x", Label: "Keep"}}
+	id := do(t, owner, Command{Kind: ProducerPublish, Producer: request}).ID
+
+	if _, err := owner.Do(context.Background(), Command{Kind: InvokeAction, ID: id, ActionKey: "cancel:x"}); err == nil {
+		t.Fatal("unknown producer action accepted")
+	}
+	if len(snapshot(t, owner).Active) != 1 {
+		t.Fatal("unknown action closed the producer notification")
+	}
+
+	do(t, owner, Command{Kind: InvokeAction, ID: id, ActionKey: "keep:x"})
+	events := sink.Events()
+	var action *ActionEvent
+	for _, event := range events {
+		if event.Action != nil {
+			action = event.Action
+		}
+	}
+	if action == nil || action.ID != id || action.Key != "keep:x" {
+		t.Fatalf("action event = %#v", action)
+	}
+	last := events[len(events)-1]
+	if last.Delta == nil || last.Delta.Kind != protocol.DeltaClosed || last.Delta.CloseReason != protocol.CloseDismissed {
+		t.Fatalf("last event = %#v", last)
+	}
+	if len(snapshot(t, owner).Active) != 0 {
+		t.Fatal("producer notification still active after action")
+	}
+}

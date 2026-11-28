@@ -197,13 +197,14 @@ const (
 )
 
 type ProducerRequest struct {
-	Key             string  `json:"key"`
-	AppName         string  `json:"app_name,omitempty"`
-	Summary         string  `json:"summary,omitempty"`
-	Body            string  `json:"body,omitempty"`
-	Urgency         Urgency `json:"urgency"`
-	ExpireTimeoutMS int32   `json:"expire_timeout_ms"`
-	Value           *int32  `json:"value,omitempty"`
+	Key             string   `json:"key"`
+	AppName         string   `json:"app_name,omitempty"`
+	Summary         string   `json:"summary,omitempty"`
+	Body            string   `json:"body,omitempty"`
+	Urgency         Urgency  `json:"urgency"`
+	ExpireTimeoutMS int32    `json:"expire_timeout_ms"`
+	Value           *int32   `json:"value,omitempty"`
+	Actions         []Action `json:"actions,omitempty"`
 }
 
 type Command struct {
