@@ -11,6 +11,10 @@ const (
 
 	RolePresenter             = "presenter"
 	CapabilityBatteryProducer = "battery-producer"
+	// CapabilityProducerActions in the service hello says producer requests may
+	// carry actions. An older service rejects the unknown field, so a producer
+	// sends actions only when the service advertises this.
+	CapabilityProducerActions = "producer-actions"
 
 	MaxActiveNotifications    = 128
 	MaxBodyBytes              = 16 << 10
