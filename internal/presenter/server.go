@@ -330,7 +330,7 @@ func (s *Server) handle(socket *net.UnixConn) {
 	}
 	serviceHello := protocol.Hello{
 		Major: protocol.ProtocolMajor, Minor: protocol.ProtocolMinor, Role: protocol.RolePresenter,
-		Capabilities: []string{RequiredCapability, RequiredLifetimeCapability, protocol.CapabilityBatteryProducer, "actions", "history", "inline-reply"},
+		Capabilities: []string{RequiredCapability, RequiredLifetimeCapability, protocol.CapabilityBatteryProducer, protocol.CapabilityProducerActions, "actions", "history", "inline-reply"},
 	}
 	helloFrame, err := marshalEnvelope(protocol.KindHello, 0, 0, serviceHello)
 	if err != nil {

@@ -1,6 +1,7 @@
 package protocol
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -72,5 +73,31 @@ func TestActionValidateAllowsEmptyLabel(t *testing.T) {
 	}
 	if err := (Action{Label: "Open"}).Validate(); err == nil {
 		t.Fatal("empty action key accepted")
+	}
+}
+
+func TestProducerRequestValidatesActions(t *testing.T) {
+	base := ProducerRequest{Key: "sysc-plugin:bitsub", Summary: "Renews soon", Urgency: UrgencyNormal}
+	tooMany := base
+	for i := 0; i <= MaxActionPairs; i++ {
+		tooMany.Actions = append(tooMany.Actions, Action{Key: fmt.Sprintf("k%d", i), Label: "L"})
+	}
+	if err := tooMany.Validate(); err == nil {
+		t.Fatal("7 actions accepted")
+	}
+	duplicate := base
+	duplicate.Actions = []Action{{Key: "keep:x", Label: "Keep"}, {Key: "keep:x", Label: "Again"}}
+	if err := duplicate.Validate(); err == nil {
+		t.Fatal("duplicate action key accepted")
+	}
+	emptyKey := base
+	emptyKey.Actions = []Action{{Key: "", Label: "Keep"}}
+	if err := emptyKey.Validate(); err == nil {
+		t.Fatal("empty action key accepted")
+	}
+	emptyLabel := base
+	emptyLabel.Actions = []Action{{Key: "default", Label: ""}}
+	if err := emptyLabel.Validate(); err != nil {
+		t.Fatalf("empty label rejected: %v", err)
 	}
 }

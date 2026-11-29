@@ -466,7 +466,7 @@ func (s *ownerState) publishProducer(request *protocol.ProducerRequest, now time
 	candidate := notify.Candidate{
 		AppName: request.AppName, Summary: request.Summary, Body: request.Body,
 		ReplacesID: replacesID, Urgency: request.Urgency, ExpireTimeout: request.ExpireTimeoutMS,
-		Transient: true, Value: value,
+		Transient: true, Value: value, Actions: append([]protocol.Action(nil), request.Actions...),
 	}
 	result, err := s.addWithProducerKey(candidate, request.Key, nil, now)
 	if err != nil {

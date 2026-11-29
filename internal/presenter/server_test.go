@@ -613,3 +613,12 @@ func TestOversizedResyncSnapshotClosesConnection(t *testing.T) {
 		t.Fatal("delta after a failed resync was reported as published")
 	}
 }
+
+func TestServiceAdvertisesProducerActions(t *testing.T) {
+	h := startServerHarness(t, nil)
+	client := connectPresenterWithHello(t, h.server.SocketPath(), helloWithProducer())
+	defer client.conn.Close()
+	if !hasCapability(client.hello.Capabilities, protocol.CapabilityProducerActions) {
+		t.Fatalf("service capabilities = %#v", client.hello.Capabilities)
+	}
+}

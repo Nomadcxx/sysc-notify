@@ -11,6 +11,10 @@ const (
 
 	RolePresenter             = "presenter"
 	CapabilityBatteryProducer = "battery-producer"
+	// CapabilityProducerActions in the service hello says producer requests may
+	// carry actions. An older service rejects the unknown field, so a producer
+	// sends actions only when the service advertises this.
+	CapabilityProducerActions = "producer-actions"
 
 	MaxActiveNotifications    = 128
 	MaxBodyBytes              = 16 << 10
@@ -197,13 +201,14 @@ const (
 )
 
 type ProducerRequest struct {
-	Key             string  `json:"key"`
-	AppName         string  `json:"app_name,omitempty"`
-	Summary         string  `json:"summary,omitempty"`
-	Body            string  `json:"body,omitempty"`
-	Urgency         Urgency `json:"urgency"`
-	ExpireTimeoutMS int32   `json:"expire_timeout_ms"`
-	Value           *int32  `json:"value,omitempty"`
+	Key             string   `json:"key"`
+	AppName         string   `json:"app_name,omitempty"`
+	Summary         string   `json:"summary,omitempty"`
+	Body            string   `json:"body,omitempty"`
+	Urgency         Urgency  `json:"urgency"`
+	ExpireTimeoutMS int32    `json:"expire_timeout_ms"`
+	Value           *int32   `json:"value,omitempty"`
+	Actions         []Action `json:"actions,omitempty"`
 }
 
 type Command struct {

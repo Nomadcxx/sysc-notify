@@ -126,18 +126,8 @@ func (n Notification) Validate() error {
 			return err
 		}
 	}
-	if len(n.Actions) > MaxActionPairs {
-		return errors.New("protocol: too many actions")
-	}
-	actions := make(map[string]struct{}, len(n.Actions))
-	for i := range n.Actions {
-		if err := n.Actions[i].Validate(); err != nil {
-			return fmt.Errorf("protocol: action[%d]: %w", i, err)
-		}
-		if _, exists := actions[n.Actions[i].Key]; exists {
-			return fmt.Errorf("protocol: duplicate action key %q", n.Actions[i].Key)
-		}
-		actions[n.Actions[i].Key] = struct{}{}
+	if err := validateActions(n.Actions); err != nil {
+		return err
 	}
 	if n.Image != nil {
 		if err := n.Image.Validate(); err != nil {
@@ -154,6 +144,23 @@ func (n Notification) Validate() error {
 		if process.PID == 0 || process.StartTime == 0 {
 			return errors.New("protocol: invalid sender process")
 		}
+	}
+	return nil
+}
+
+func validateActions(actions []Action) error {
+	if len(actions) > MaxActionPairs {
+		return errors.New("protocol: too many actions")
+	}
+	keys := make(map[string]struct{}, len(actions))
+	for i := range actions {
+		if err := actions[i].Validate(); err != nil {
+			return fmt.Errorf("protocol: action[%d]: %w", i, err)
+		}
+		if _, exists := keys[actions[i].Key]; exists {
+			return fmt.Errorf("protocol: duplicate action key %q", actions[i].Key)
+		}
+		keys[actions[i].Key] = struct{}{}
 	}
 	return nil
 }
@@ -188,7 +195,7 @@ func (p ProducerRequest) Validate() error {
 	if p.Value != nil && (*p.Value < 0 || *p.Value > 100) {
 		return errors.New("protocol: producer value is outside 0..100")
 	}
-	return nil
+	return validateActions(p.Actions)
 }
 
 func (i Image) Validate() error {
